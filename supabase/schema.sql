@@ -20,6 +20,18 @@ create index if not exists idx_orders_status on orders(status);
 create index if not exists idx_orders_total_sum on orders(total_sum desc);
 
 alter table orders enable row level security;
-create policy "Allow public read" on orders for select using (true);
-create policy "Allow service insert" on orders for insert with check (true);
-create policy "Allow service update" on orders for update using (true);
+
+-- Access model (see lib/supabase.ts and utils/supabase/*.ts):
+--   * The dashboard (app/*) reads orders with the public anon/publishable
+--     Supabase key, so SELECT stays open to anonymous/authenticated clients.
+--   * scripts/sync-orders.ts and bot/bot.ts write orders using
+--     createServiceClient(), which authenticates with SUPABASE_SERVICE_ROLE_KEY.
+--     No client-side code ever inserts or updates this table, so INSERT/UPDATE
+--     are restricted to the service_role Postgres role only. This is
+--     defense-in-depth: it closes the anonymous-write hole that a bare
+--     `using (true)`/`with check (true)` policy (with no TO clause, which
+--     defaults to PUBLIC) previously left open, even though the service key
+--     already bypasses RLS by default.
+create policy "Allow public read" on orders for select to anon, authenticated using (true);
+create policy "Allow service insert" on orders for insert to service_role with check (true);
+create policy "Allow service update" on orders for update to service_role using (true) with check (true);
