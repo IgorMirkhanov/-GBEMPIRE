@@ -1,5 +1,7 @@
 # GBC Analytics Dashboard
 
+[![CI](https://github.com/igormirkhanov/-gbempire/actions/workflows/ci.yml/badge.svg)](https://github.com/igormirkhanov/-gbempire/actions/workflows/ci.yml)
+
 ## Стек
 - Next.js 15 (App Router) + TypeScript + Tailwind CSS
 - Recharts — графики
