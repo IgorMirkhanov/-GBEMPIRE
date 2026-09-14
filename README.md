@@ -56,11 +56,16 @@ npx vercel --prod
 | `TELEGRAM_CHAT_ID` | ID чата для уведомлений |
 | `ORDER_AMOUNT_THRESHOLD` | Порог суммы заказа для алерта |
 
-## Сложности и решения
+## Architecture decisions
 
-- **Ограничения RetailCRM API:** тело запроса для создания заказа обязательно `application/x-www-form-urlencoded`. Решено через `URLSearchParams`.
-- **Формат даты RetailCRM:** API отклонял `ISO`-дату (`Invalid datetime`), исправлено на формат `Y-m-d H:i:s`.
-- **Рейт-лимит при массовой загрузке:** добавлена задержка `300ms` между запросами в upload-скрипте.
-- **Неполные поля из RetailCRM:** часть заказов приходила без `updatedAt`, добавлен fallback `updatedAt || createdAt || now`.
-- **Единая типизация между фронтом и скриптами:** общие интерфейсы вынесены в `types/index.ts`.
-- **Безопасность работы с Supabase:** для синхронизации и бота используется `SUPABASE_SERVICE_ROLE_KEY`, для чтения в дашборде — публичный ключ.
+- **Upsert by `crm_id` instead of insert.** `scripts/sync-orders.ts` upserts every order with `onConflict: "crm_id"` (`crm_id integer unique` in `supabase/schema.sql`) rather than inserting. RetailCRM can redeliver the same order more than once (pagination re-fetches, retried syncs, duplicate webhook deliveries), so upserting on the RetailCRM order id makes re-syncing idempotent — re-processing an order updates the existing row instead of creating a duplicate.
+- **`application/x-www-form-urlencoded` for order creation.** RetailCRM's `orders/create` endpoint requires the order payload as a form-encoded `order` field, not JSON, so `scripts/upload-to-retailcrm.ts` builds the body with `URLSearchParams`.
+- **RetailCRM date format, not ISO.** RetailCRM rejects ISO 8601 timestamps (`Invalid datetime`) and expects `Y-m-d H:i:s`, so `upload-to-retailcrm.ts` formats dates explicitly before sending them.
+- **Throttled bulk upload.** `upload-to-retailcrm.ts` waits 300ms between requests when seeding orders, to stay under RetailCRM's rate limit during bulk loads.
+- **Defensive field fallbacks.** Some RetailCRM orders omit `updatedAt`; `sync-orders.ts` falls back to `updatedAt ?? createdAt ?? now` so every row has a usable timestamp instead of failing the sync.
+- **Shared types across app and scripts.** Dashboard components, the sync script, and the upload script all import the same interfaces from `types/index.ts`, so the RetailCRM/Supabase shapes only need to be defined once.
+
+### Security
+
+- **Two Supabase keys, split by trust level.** The dashboard (`app/*`, `lib/supabase.ts`, `utils/supabase/*.ts`) reads orders with the public anon/publishable key. `scripts/sync-orders.ts` and `bot/bot.ts` write orders using `createServiceClient()`, authenticated with `SUPABASE_SERVICE_ROLE_KEY`, which is only ever used server-side and is never exposed to the browser.
+- **Row Level Security matches that split.** `supabase/schema.sql` enables RLS on `orders` with three policies: `SELECT` is granted `to anon, authenticated` (matching the dashboard's read-only anon-key usage), while `INSERT` and `UPDATE` are granted `to service_role` only. Earlier policies used `using (true)`/`with check (true)` with no `TO` clause, which defaults to `PUBLIC` and — despite the app never doing this — would have let anyone holding the anon key write directly to the table. Restricting writes to `service_role` is defense-in-depth on top of the app's own key separation.
