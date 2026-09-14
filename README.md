@@ -56,14 +56,6 @@ npx vercel --prod
 | `TELEGRAM_CHAT_ID` | ID чата для уведомлений |
 | `ORDER_AMOUNT_THRESHOLD` | Порог суммы заказа для алерта |
 
-## Промпты использованные в разработке
-
-- "Создай структуру Next.js 15 + TypeScript + Tailwind для мини-дашборда заказов."
-- "Напиши скрипт загрузки `mock_orders.json` в RetailCRM через form-urlencoded."
-- "Реализуй sync RetailCRM -> Supabase с upsert по `crm_id`."
-- "Сделай dashboard-компоненты: карточки, график Recharts, таблицу последних заказов."
-- "Добавь Telegram-бота на Telegraf с polling и командой `/stats`."
-
 ## Сложности и решения
 
 - **Ограничения RetailCRM API:** тело запроса для создания заказа обязательно `application/x-www-form-urlencoded`. Решено через `URLSearchParams`.
@@ -72,10 +64,3 @@ npx vercel --prod
 - **Неполные поля из RetailCRM:** часть заказов приходила без `updatedAt`, добавлен fallback `updatedAt || createdAt || now`.
 - **Единая типизация между фронтом и скриптами:** общие интерфейсы вынесены в `types/index.ts`.
 - **Безопасность работы с Supabase:** для синхронизации и бота используется `SUPABASE_SERVICE_ROLE_KEY`, для чтения в дашборде — публичный ключ.
-
-## Что отправить заказчику
-
-- Ссылка на GitHub-репозиторий.
-- Ссылка на задеплоенный dashboard (Vercel).
-- Скриншот Telegram-уведомления о крупном заказе.
-- Краткий текст: "Загружено 50 тестовых заказов, синхронизация RetailCRM -> Supabase настроена, дашборд и бот работают."
