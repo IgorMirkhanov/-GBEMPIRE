@@ -10,3 +10,4 @@ skills-lock.json
 dist
 coverage
 .DS_Store
+*.tsbuildinfo
