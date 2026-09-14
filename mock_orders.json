@@ -1,0 +1,57 @@
+[
+  {
+    "firstName": "Иван",
+    "lastName": "Петров",
+    "phone": "+79161234567",
+    "email": "ivan.petrov@example.com",
+    "status": "new",
+    "items": [
+      { "productName": "Кроссовки GBC Runner", "quantity": 1, "initialPrice": 5990 },
+      { "productName": "Носки спортивные (3 пары)", "quantity": 1, "initialPrice": 690 }
+    ],
+    "delivery": { "address": { "city": "Москва", "text": "ул. Тверская, д. 1, кв. 10" } }
+  },
+  {
+    "firstName": "Анна",
+    "lastName": "Смирнова",
+    "phone": "+79261234567",
+    "email": "anna.smirnova@example.com",
+    "status": "new",
+    "items": [{ "productName": "Худи GBC Basic", "quantity": 2, "initialPrice": 3490 }],
+    "delivery": { "address": { "city": "Санкт-Петербург", "text": "Невский пр-т, д. 20, кв. 5" } }
+  },
+  {
+    "firstName": "Дмитрий",
+    "lastName": "Кузнецов",
+    "phone": "+79031234567",
+    "email": "dmitry.kuznetsov@example.com",
+    "status": "complete",
+    "items": [
+      { "productName": "Шорты GBC Training", "quantity": 1, "initialPrice": 2290 },
+      { "productName": "Футболка GBC Logo", "quantity": 1, "initialPrice": 1490 },
+      { "productName": "Кепка GBC", "quantity": 1, "initialPrice": 990 }
+    ],
+    "delivery": { "address": { "city": "Екатеринбург", "text": "ул. Ленина, д. 5, кв. 12" } }
+  },
+  {
+    "firstName": "Елена",
+    "lastName": "Волкова",
+    "phone": "+79111234567",
+    "email": "elena.volkova@example.com",
+    "status": "cancel",
+    "items": [{ "productName": "Рюкзак GBC Sport", "quantity": 1, "initialPrice": 4590 }],
+    "delivery": { "address": { "city": "Новосибирск", "text": "Красный пр-т, д. 30, кв. 7" } }
+  },
+  {
+    "firstName": "Сергей",
+    "lastName": "Морозов",
+    "phone": "+79217654321",
+    "email": "sergey.morozov@example.com",
+    "status": "new",
+    "items": [
+      { "productName": "Куртка GBC Windbreaker", "quantity": 1, "initialPrice": 7990 },
+      { "productName": "Перчатки спортивные", "quantity": 1, "initialPrice": 890 }
+    ],
+    "delivery": { "address": { "city": "Казань", "text": "ул. Баумана, д. 15, кв. 3" } }
+  }
+]

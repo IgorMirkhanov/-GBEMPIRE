@@ -48,8 +48,33 @@ async function loadMockOrders(): Promise<MockOrder[]> {
   const filePath = inputFilePath
     ? path.resolve(inputFilePath)
     : path.resolve(process.cwd(), "mock_orders.json");
-  const rawData = await readFile(filePath, "utf-8");
-  return JSON.parse(rawData) as MockOrder[];
+
+  let rawData: string;
+  try {
+    rawData = await readFile(filePath, "utf-8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      throw new Error(
+        `Файл с тестовыми заказами не найден: ${filePath}. ` +
+          "Репозиторий уже содержит пример в mock_orders.json — запускайте скрипт из корня проекта, " +
+          "либо укажите свой файл: npm run upload -- ./path/to/orders.json"
+      );
+    }
+    throw error;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawData);
+  } catch {
+    throw new Error(`Файл ${filePath} содержит некорректный JSON.`);
+  }
+
+  if (!Array.isArray(parsed)) {
+    throw new Error(`Файл ${filePath} должен содержать массив заказов (MockOrder[]).`);
+  }
+
+  return parsed as MockOrder[];
 }
 
 async function uploadOrders() {
